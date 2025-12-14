@@ -1,0 +1,569 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+/* ===== GLOBAL UI ===== */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top, #4e1e6d  0%, #4e1e6d 70%);
+    color: #e8faff;
+    text-align: center;
+    overflow-x: hidden;
+    user-select: none;
+}
+
+/* Smooth fade + slide entrance */
+@keyframes reveal { 
+    0% { opacity:0; transform: translateY(40px); } 
+    100%{ opacity:1; transform: translateY(0); } 
+}
+
+/* ===== HEAD TITLE ===== */
+.neon-title {
+    font-size: 62px;
+    font-weight: 800;
+    margin: 50px 0 30px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg,#00eaff 0%,#65fff6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: pulseGlow 2s infinite alternate;
+}
+@keyframes pulseGlow {
+    from { text-shadow: 0 0 4px rgba(0,255,255,0.35); }
+    to   { text-shadow: 0 0 24px rgba(0,255,255,0.85); }
+}
+
+/* ===== Glass Cards (Feed) ===== */
+.container {
+    display: flex;
+    justify-content: center;
+    gap: 45px;
+    flex-wrap: wrap;
+    width: 95%;
+    margin: 15px auto 60px;
+}
+.card {
+    width: 480px;
+    padding: 22px;
+    border-radius: 22px;
+    backdrop-filter: blur(18px);
+    background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(0,0,0,0.25));
+    box-shadow: 0 0 30px rgba(0,255,255,0.12);
+    transform: translateY(25px);
+    animation: reveal .9s ease forwards;
+    transition: .3s;
+    border: 2px solid rgba(0, 255, 255, 0.15);
+}
+.card:hover {
+    transform: translateY(-10px) scale(1.035);
+    box-shadow: 0 0 50px rgba(0,255,255,0.45);
+}
+.card h3 {
+    color: #8dfdff;
+    text-shadow: 0 0 10px rgba(0,255,255,0.6);
+    margin-bottom: 12px;
+}
+.card img {
+    width: 100%;
+    height: 360px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 2px solid rgba(0,255,255,0.3);
+}
+
+/* ===== Toolbar ===== */
+.toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+.toolbar button {
+    background: rgba(0, 20, 40, 0.65);
+    border: 2px solid rgba(0,255,255,0.5);
+    padding: 12px 25px;
+    border-radius: 14px;
+    font-size: 15px;
+    color: #eaffff;
+    transition: .22s;
+    box-shadow: 0 0 15px rgba(0,255,255,0.2);
+}
+.toolbar button:hover {
+    background: #00eaff;
+    border-color: #00eaff;
+    color: #001;
+    transform: translateY(-4px) scale(1.05);
+}
+
+/* ===== Circular Color Picker ===== */
+#colorPicker {
+    appearance: none; -webkit-appearance:none;
+    width: 45px; height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid #00eaff;
+    box-shadow: 0 0 15px rgba(0,255,255,0.35);
+    transition: .25s;
+}
+#colorPicker:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 28px rgba(0,255,255,0.7);
+}
+#colorPicker::-webkit-color-swatch,
+#colorPicker::-webkit-color-swatch-wrapper {
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+}
+
+/* ===== Gesture Info Chips ===== */
+.gesture-info {
+    width: 90%;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+}
+.gesture-card {
+    padding: 15px 24px;
+    background: rgba(0,0,0,0.35);
+    border-radius: 14px;
+    border: 1px solid rgba(0,255,255,0.25);
+    font-size: 18px;
+    box-shadow: 0 0 18px rgba(0,255,255,0.2);
+    transition: .25s;
+}
+.gesture-card:hover {
+    transform: scale(1.06) translateY(-3px);
+    box-shadow: 0 0 28px rgba(0,255,255,0.45);
+}
+
+/* ===== Sections ===== */
+section {
+    width: 92%;
+    max-width: 1150px;
+    margin: 80px auto;
+    animation: reveal 1.1s ease forwards;
+}
+section h1 {
+    font-size: 38px;
+    margin-bottom: 28px;
+    color: #90fdff;
+    text-align:center;
+    text-shadow: 0 0 14px rgba(0,255,255,0.7);
+}
+
+/* ===== Info Grid ===== */
+.list-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap: 26px;
+}
+.list-block {
+    padding: 20px 18px;
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,255,255,0.2);
+    box-shadow: 0 0 20px rgba(0,255,255,0.15);
+    transition: .28s;
+}
+.list-block:hover {
+    transform: translateY(-6px) scale(1.045);
+    box-shadow: 0 0 42px rgba(0,255,255,0.5);
+}
+</style>
+
+
+<h1 class="neon-title">Virtual Hand-Tracking Whiteboard</h1>
+
+<div class="container">
+    <div class="card">
+        <h3>🎥 Camera Feed</h3>
+        <img id="cameraFeed" src="{{ url_for('video') }}" class="video-feed">
+    </div>
+    <div class="card">
+        <h3>🧑‍🎨 Live Drawing</h3>
+        <img id="canvasFeed" src="{{ url_for('canvas_feed') }}" class="canvas-feed">
+    </div>
+</div>
+
+<div class="toolbar">
+    <button onclick="setStyle('marker')">🖊 Marker</button>
+    <button onclick="setStyle('highlighter')">🖍 Highlighter</button>
+    <button onclick="setStyle('neon')">✨ Neon</button>
+
+    <button class="color-btn-wrapper">
+        <input type="color" id="colorPicker" value="#ff0000" onchange="setColor(this.value)">
+    </button>
+
+    <button onclick="downloadCanvasPNG()">🖼 Download PNG</button>
+
+    <button id="camBtn" onclick="toggleCam()">📷 Camera OFF</button>
+</div>
+
+<div class="gesture-info">
+    <div class="gesture-card">✋ <strong>Open Hand</strong> → Erase Canvas</div>
+    <div class="gesture-card">☝️ <strong>Index Finger Up</strong> → Draw</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section style="width:92%;max-width:1150px;margin:90px auto;text-align:center;">
+    <h1 style="
+        font-size:42px;
+        margin-bottom:35px;
+        color:#9cfff7;
+        text-shadow:0 0 18px rgba(0,255,255,0.8);
+        font-weight:700;
+        letter-spacing:1px;
+    ">📌 How It Works</h1>
+
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+        gap:30px;
+    ">
+
+        <div style="
+            padding:22px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;
+        "
+        onmouseover="this.style.transform='scale(1.07)'"
+        onmouseout="this.style.transform='scale(1)'">
+            🤖 ML hand-landmarks detect your fingertips
+        </div>
+
+        <div style="
+            padding:22px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;
+        "
+        onmouseover="this.style.transform='scale(1.07)'"
+        onmouseout="this.style.transform='scale(1)'">
+            ✏️ Index finger → Virtual pen movement
+        </div>
+
+        <div style="
+            padding:22px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;
+        "
+        onmouseover="this.style.transform='scale(1.07)'"
+        onmouseout="this.style.transform='scale(1)'">
+            🎯 MediaPipe tracks movement frame-by-frame
+        </div>
+
+        <div style="
+            padding:22px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;
+        "
+        onmouseover="this.style.transform='scale(1.07)'"
+        onmouseout="this.style.transform='scale(1)'">
+            🧠 OpenCV draws strokes on hidden canvas
+        </div>
+
+        <div style="
+            padding:22px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;
+        "
+        onmouseover="this.style.transform='scale(1.07)'"
+        onmouseout="this.style.transform='scale(1)'">
+            🌐 Flask streams both video feeds
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- FEATURES -->
+<section style="width:92%;max-width:1150px;margin:90px auto;text-align:center;">
+    <h1 style="
+        font-size:42px;
+        margin-bottom:35px;
+        color:#9cfff7;
+        text-shadow:0 0 18px rgba(0,255,255,0.8);
+        font-weight:700;
+        letter-spacing:1px;
+    ">✨ Features</h1>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;">
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            👆 Finger-based drawing
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🎨 Four brush styles
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🖌 Advanced color picker
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🧼 Smart erase gesture
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            📷 Real-time camera feed
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🌐 Browser-based user experience
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- TECHNOLOGIES -->
+<section style="width:92%;max-width:1150px;margin:90px auto;text-align:center;">
+    <h1 style="
+        font-size:42px;
+        margin-bottom:35px;
+        color:#9cfff7;
+        text-shadow:0 0 18px rgba(0,255,255,0.8);
+        font-weight:700;
+        letter-spacing:1px;
+    ">🛠 Technologies Used</h1>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;">
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🐍 Python 3
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🚀 Flask Framework
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🧠 MediaPipe Hands Model
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🎥 OpenCV Video Processing
+        </div>
+
+        <div style="
+            padding:22px;background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            border-radius:16px;
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            🌐 HTML + CSS + JavaScript
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- FUTURE ENHANCEMENTS -->
+<section style="width:92%;max-width:1150px;margin:90px auto;text-align:center;">
+    <h1 style="
+        font-size:42px;
+        margin-bottom:35px;
+        color:#9cfff7;
+        text-shadow:0 0 18px rgba(0,255,255,0.8);
+        font-weight:700;
+        letter-spacing:1px;
+    ">🚀 Future Enhancements</h1>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;">
+
+        <div style="
+            padding:22px;border-radius:16px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            📲 Mobile streaming support
+        </div>
+
+        <div style="
+            padding:22px;border-radius:16px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            💾 Direct drawing save option
+        </div>
+
+        <div style="
+            padding:22px;border-radius:16px;
+            background:rgba(255,255,255,0.06);
+            border:1px solid rgba(0,255,255,0.25);
+            box-shadow:0 0 25px rgba(0,255,255,0.18);
+            transition:0.28s;"
+            onmouseover="this.style.transform='scale(1.07)'"
+            onmouseout="this.style.transform='scale(1)'">
+            ⚡ Multithreaded performance boost
+        </div>
+
+    </div>
+</section>
+
+
+
+<!-- ===== FIXED JAVASCRIPT FOR CAMERA CONTROL ===== -->
+<script>
+
+let camOn = true;     // FIX 1: Initialize Camera State
+
+function setColor(hex){
+    const r = parseInt(hex.substr(1,2),16);
+    const g = parseInt(hex.substr(3,2),16);
+    const b = parseInt(hex.substr(5,2),16);
+    fetch('/set_color', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:`color=${b},${g},${r}`
+    });
+}
+
+function setStyle(s){
+    fetch('/style', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:`style=${s}`
+    });
+}
+
+function toggleCam() {
+    const camBtn = document.getElementById("camBtn");
+    const cameraFeed = document.getElementById("cameraFeed");
+
+    camOn = !camOn;
+
+    if (camOn) {
+        cameraFeed.src = "{{ url_for('video') }}";
+        camBtn.innerText = "📷 Camera OFF";
+    } else {
+        cameraFeed.src = "";        // FIX 2: Stop streaming instantly
+        camBtn.innerText = "📷 Camera ON";
+    }
+
+    fetch('/toggle_cam');          // Keep backend updated
+}
+
+function downloadCanvasPNG() {
+    const canvasImg = document.getElementById("canvasFeed");
+    if (!canvasImg) return;
+
+    const c = document.createElement('canvas');
+    let w = canvasImg.naturalWidth, h = canvasImg.naturalHeight;
+    const maxW = 1600;
+
+    if (w > maxW) { h = h * (maxW / w); w = maxW; }
+
+    c.width = w; 
+    c.height = h;
+
+    const ctx = c.getContext('2d');
+    ctx.drawImage(canvasImg, 0, 0, w, h);
+
+    const data = c.toDataURL('image/png');
+
+    const a = document.createElement('a');
+    a.href = data;
+    a.download = 'AirDrawXR.png';
+    a.click();
+}
+
+</script>
+
+{% endblock %}

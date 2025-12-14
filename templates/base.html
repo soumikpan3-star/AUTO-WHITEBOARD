@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AirDraw XR - Hand Tracking Whiteboard{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+/* ===== Global Theme ===== */
+:root {
+    --primary: #00eaff;
+    --glass: rgba(0, 238, 255, 0.07);
+    --dark: #0c0f15;
+    --text: #e8f7ff;
+    --shadow: 0 0 25px rgba(0,255,255,0.25);
+}
+
+body {
+    margin: 0;
+    background: var(--dark);
+    color: var(--text);
+    font-family: "Poppins", sans-serif;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+    padding: 14px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--glass);
+    border-bottom: 1px solid var(--primary);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    animation: navSlide 0.7s ease;
+}
+
+@keyframes navSlide {
+    from { opacity: 0; transform: translateY(-40px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 25px;
+    font-weight: 700;
+}
+.brand span {
+    color: var(--primary);
+    text-shadow: 0 0 14px var(--primary);
+}
+.brand img {
+    width: 45px;
+    height: 45px;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    box-shadow: 0 0 18px rgba(0,255,255,0.25);
+}
+
+/* Navigation Items */
+.nav-links a {
+    position: relative;
+    text-decoration: none;
+    margin-left: 28px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    transition: .35s ease;
+}
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--primary);
+}
+.nav-links a::after {
+    content: "";
+    position: absolute;
+    width: 0%;
+    height: 2px;
+    background: var(--primary);
+    left: 0;
+    bottom: -6px;
+    transition: width .35s;
+}
+.nav-links a:hover::after,
+.nav-links a.active::after {
+    width: 100%;
+}
+
+/* ===== Page Content Wrapper ===== */
+.main-body {
+    min-height: 78vh;
+    padding: 20px 0;
+    animation: fadeUp .9s ease;
+}
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Footer ===== */
+footer {
+    background: #0a0c11;
+    border-top: 1px solid var(--primary);
+    padding: 55px 8% 30px;
+    box-shadow: var(--shadow);
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+    gap: 40px;
+}
+
+/* Footer Headings */
+.footer-col h3 {
+    font-size: 18px;
+    margin-bottom: 14px;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Footer Text & Links */
+.footer-col p,
+.footer-col a {
+    font-size: 14px;
+    margin: 7px 0;
+    opacity: 0.85;
+    transition: .3s;
+    text-decoration: none;
+    color: var(--text);
+}
+.footer-col a:hover {
+    opacity: 1;
+    color: var(--primary);
+    text-shadow: 0 0 10px var(--primary);
+}
+
+/* Social Icons */
+.social-links a {
+    margin-right: 18px;
+    transition: .3s ease;
+}
+.social-links a:hover {
+    transform: scale(1.25);
+    text-shadow: 0 0 10px var(--primary);
+}
+
+/* Footer bottom */
+.footer-bottom {
+    text-align: center;
+    margin-top: 35px;
+    font-size: 13px;
+    opacity: 0.75;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="brand">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="logo">
+        AirDraw<span>XR</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}" class="{% if request.path == '/' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('about') }}" class="{% if request.path == '/about' %}active{% endif %}">About</a>
+        <a href="{{ url_for('contact') }}" class="{% if request.path == '/contact' %}active{% endif %}">Contact</a>
+    </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<div class="main-body">
+    {% block content %}{% endblock %}
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div class="footer-container">
+
+        <div class="footer-col">
+            <h3>About Project</h3>
+            <p>Gesture-based digital whiteboard with AI hand-tracking.</p>
+            <p>Touchless drawing system for education, creativity & XR research.</p>
+        </div>
+
+        <div class="footer-col">
+            <h3>Navigate</h3>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('about') }}">About</a>
+            <a href="{{ url_for('contact') }}">Contact</a>
+        </div>
+
+        <div class="footer-col">
+            <h3>Technologies</h3>
+            <p>Flask Backend</p>
+            <p>MediaPipe Hand Tracking</p>
+            <p>OpenCV Real-Time Rendering</p>
+        </div>
+
+        <div class="footer-col">
+            <h3>Follow Us</h3>
+            <div class="social-links">
+                <a href="#"><i class="bi bi-linkedin" style="font-size: 1.45rem;"></i></a>
+                <a href="#"><i class="bi bi-youtube" style="font-size: 1.45rem;"></i></a>
+                <a href="#"><i class="bi bi-github" style="font-size: 1.45rem;"></i></a>
+                <a href="#"><i class="bi bi-facebook" style="font-size: 1.45rem;"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        © 2025 AirDraw XR — Gesture UI Research | All Rights Reserved
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+body {
+    margin: 0;
+    background: #481a65;
+    font-family: Poppins, sans-serif;
+    color: #e6e6e6;
+    scroll-behavior: smooth;
+}
+
+/* Wrapper */
+.contact-wrapper {
+    width: 90%;
+    max-width: 1200px;
+    margin: 60px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+}
+
+/* LEFT - Form Box */
+.contact-form-box {
+    flex: 1;
+    min-width: 380px;
+    background: rgba(25,30,50,0.78);
+    padding: 28px;
+    border-radius: 18px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.18);
+    animation: fadeIn .9s ease-out;
+}
+
+.contact-title {
+    font-size: 42px;
+    color: #00e6ff;
+    margin-bottom: 20px;
+    text-shadow: 0 0 10px #00e6ff;
+    animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+    from { text-shadow: 0 0 10px #00e6ff; }
+    to   { text-shadow: 0 0 25px #00f7ff; }
+}
+
+input, textarea {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    background: #1b1e27;
+    color: #fff;
+    font-size: 15px;
+}
+textarea { height: 130px; resize: none; }
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #00e6ff;
+    border-radius: 12px;
+    border: none;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+    color: #000;
+}
+button:hover {
+    background: #2ce881;
+    transform: scale(1.05);
+}
+
+/* RIGHT - Info Box */
+.contact-info-box {
+    flex: 1;
+    min-width: 380px;
+    padding: 20px;
+    background: rgba(18,22,40,0.78);
+    border-radius: 18px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.15);
+    animation: fadeIn .9s ease-out;
+}
+
+.info-title {
+    font-size: 32px;
+    color: #00f3ff;
+    margin-bottom: 18px;
+}
+
+.info-card {
+    background: #1b1e27;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    box-shadow: 0 0 16px rgba(0,255,255,0.12);
+    margin-bottom: 18px;
+    transition: .3s;
+}
+.info-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 0 25px rgba(0,255,255,0.3);
+}
+
+.info-icon {
+    font-size: 32px;
+    margin-bottom: 6px;
+    color: #00f3ff;
+}
+
+/* Map */
+.map-box {
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(0,255,255,0.22);
+}
+
+/* Success Popup */
+.success-alert {
+    position: fixed;
+    top: 28px;
+    right: 28px;
+    background: #1bff94;
+    color: #001a11;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 17px;
+    box-shadow: 0 0 12px rgba(0,0,0,.25);
+    animation: slideIn .8s ease;
+    display: none;
+}
+.success-alert.show { display: block; }
+
+@keyframes slideIn {
+    from { opacity:0; transform: translateX(40px);}
+    to   { opacity:1; transform: translateX(0);}
+}
+</style>
+
+<!-- SUCCESS NOTIFICATION -->
+{% if success %}
+<div class="success-alert show">🎉 Your message has been sent successfully!</div>
+{% endif %}
+
+<div class="contact-wrapper">
+
+    <!-- LEFT : FORM -->
+    <div class="contact-form-box">
+        <h1 class="contact-title">📬 Contact Us</h1>
+        <form method="POST" action="/contact">
+            <input type="text" name="name" placeholder="Your Name" required>
+            <input type="email" name="email" placeholder="Your Email" required>
+            <textarea name="message" placeholder="Your Message..." required></textarea>
+            <button type="submit">Send Message ✉</button>
+        </form>
+    </div>
+
+    <!-- RIGHT : INFO -->
+    <div class="contact-info-box">
+        <h2 class="info-title">📍 Our Contact Details</h2>
+
+        <div class="info-card">
+            <div class="info-icon">📞</div>
+            <b>Phone:</b><br> +91 98765 43210
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">📩</div>
+            <b>Email:</b><br> demoairwhiteboard@gmail.com
+        </div>
+
+        <div class="info-card">
+            <div class="info-icon">📍</div>
+            <b>Location:</b><br> Kolkata, West Bengal
+        </div>
+
+        <div class="map-box">
+            <iframe width="100%" height="280" style="border:0;" loading="lazy"
+                allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3687.954487548839!2d88.3638955758807!3d22.57401633347044!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a0277ab76fdc4c3%3A0x29df61b888b859f2!2sKolkata%20(%20Calcutta)!5e0!3m2!1sen!2sin!4v1705661445871">
+            </iframe>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
